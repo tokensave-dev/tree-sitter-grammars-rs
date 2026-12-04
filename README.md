@@ -1,8 +1,8 @@
-<p align="center"><img src="https://raw.githubusercontent.com/aovestdipaperino/tree-sitter-grammars-rs/main/assets/logo.svg" alt="tree-sitter-grammars-rs logo" width="160"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/tokensave-dev/tree-sitter-grammars-rs/main/assets/logo.svg" alt="tree-sitter-grammars-rs logo" width="160"></p>
 
 # tree-sitter-grammars-rs
 
-[![CI](https://github.com/aovestdipaperino/tree-sitter-grammars-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/aovestdipaperino/tree-sitter-grammars-rs/actions/workflows/ci.yml)
+[![CI](https://github.com/tokensave-dev/tree-sitter-grammars-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/tokensave-dev/tree-sitter-grammars-rs/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/rust-2024-orange.svg)](https://www.rust-lang.org)
 
@@ -17,7 +17,7 @@ usual `tree_sitter_<name>()` symbols.
 ```toml
 [dependencies]
 tree-sitter = "0.26"
-tree-sitter-grammars-rs = { git = "https://github.com/aovestdipaperino/tree-sitter-grammars-rs" }
+tree-sitter-grammars-rs = { git = "https://github.com/tokensave-dev/tree-sitter-grammars-rs" }
 ```
 
 ```rust
@@ -111,7 +111,7 @@ already has grammar changes after 0.25.0.
 The golden trees were recorded with tree-sitter 0.26. Under 0.27.2 the inputs that contain ERROR
 nodes recover differently (the runtime changed, not the grammars): the same 31 golden tests fail
 with the upstream C 0.27.2 runtime and with the Rust port of it
-([tree-sitter-runtime-rs](https://github.com/aovestdipaperino/tree-sitter-runtime-rs)), and everything
+([tree-sitter-runtime-rs](https://github.com/tokensave-dev/tree-sitter-runtime-rs)), and everything
 else passes on both.
 
 ## What is and is not Rust
@@ -157,7 +157,7 @@ port stops one write earlier instead. The Ruby scanner's heredoc serializer has 
 
 ## Star history
 
-[![Star History Chart](https://api.star-history.com/svg?repos=aovestdipaperino/tree-sitter-grammars-rs&type=Date)](https://star-history.com/#aovestdipaperino/tree-sitter-grammars-rs&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=tokensave-dev/tree-sitter-grammars-rs&type=Date)](https://star-history.com/#tokensave-dev/tree-sitter-grammars-rs&Date)
 
 ## License
 
