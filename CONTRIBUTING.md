@@ -35,3 +35,7 @@ registration lines. The steps, with `lua` as the worked example (the first mediu
    be `RESULT: PASS` with 0 mismatches.
 6. `tests/<name>.rs`: a smoke parse, the golden trees, and that the bundled queries compile.
    `cargo build --no-default-features --features lang-<name>` must work on its own.
+
+## Rust coding style
+
+For Rust changes, follow the [Rust style guide in AGENTS.md](AGENTS.md#rust-style-guide). It covers which sources are in scope, which rules take precedence, and what authors and reviewers check.
