@@ -1,8 +1,7 @@
 name: Verify against C
 
-# Regenerates every parser from the released grammar crates, fails if the committed files differ,
-# then compares each grammar with the original C (tables, lexers, scanners, token soup, mutation,
-# prefix and incremental runs) using the c2rs harness.
+# Each job regenerates its matrix grammar from the released grammar crates, checks the committed
+# parser, then compares it with the original C using the c2rs harness.
 
 on:
   push:
@@ -24,6 +23,8 @@ jobs:
       fail-fast: false
       matrix:
         grammar: [javascript, typescript, tsx, python, rust, go, java, c]
+    env:
+      GRAMMAR: ${{ matrix.grammar }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -46,7 +47,7 @@ jobs:
         run: cargo build --release --manifest-path c2rs/Cargo.toml
       - name: Regenerate and check reproducibility
         run: |
-          KEEP_WORK="$RUNNER_TEMP/work" tools/regen.sh "$PWD/c2rs/target/release/c2rs"
+          ONLY="$GRAMMAR" KEEP_WORK="$RUNNER_TEMP/work" tools/regen.sh "$PWD/c2rs/target/release/c2rs"
           git diff --exit-code -- src
       - name: Differential test
-        run: C2RS="$PWD/c2rs" KEEP_WORK="$RUNNER_TEMP/work" tools/verify.sh ${{ matrix.grammar }}
+        run: C2RS="$PWD/c2rs" KEEP_WORK="$RUNNER_TEMP/work" tools/verify.sh "$GRAMMAR"

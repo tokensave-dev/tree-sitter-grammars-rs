@@ -11,24 +11,58 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_BUILD_JOBS: "1"
 
 jobs:
   test:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
+        group: [lite, 0, 1, 2, 3, 4, 5]
+    env:
+      GRAMMAR_GROUP: ${{ matrix.group }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo fmt --all -- --check
-      - run: cargo clippy --all-targets --features full -- -D warnings
-      - run: cargo test --release --features full
-      - name: Each language builds on its own
+      - name: Select grammar features
+        id: features
         run: |
-          for f in $(sed -n 's/^\(lang-[a-z0-9-]*\) = \[\]$/\1/p' Cargo.toml); do
-            cargo build --release --no-default-features --features "$f"
+          # Keep the default tier together for its integration tests. Spread the
+          # other grammars across jobs to bound compiler memory on hosted runners.
+          cargo metadata --format-version 1 --no-deps > "$RUNNER_TEMP/metadata.json"
+          features=$(jq -er --arg group "$GRAMMAR_GROUP" '
+            .packages[0].features as $features
+            | $features.lite as $lite
+            | if $group == "lite" then $lite else
+                ($group | tonumber) as $index
+                | ($features | keys | map(select(startswith("lang-"))) - $lite)
+                | to_entries
+                | map(select(.key % 6 == $index) | .value)
+              end
+            | select(length > 0) | join(" ")
+          ' "$RUNNER_TEMP/metadata.json")
+          echo "languages=$features" >> "$GITHUB_OUTPUT"
+          if [ "$GRAMMAR_GROUP" = lite ]; then
+            features=lite
+          fi
+          echo "features=$features" >> "$GITHUB_OUTPUT"
+      - if: matrix.group == 'lite'
+        run: cargo fmt --all -- --check
+      - run: cargo clippy --all-targets --no-default-features --features "$FEATURES" -- -D warnings
+        env:
+          FEATURES: ${{ steps.features.outputs.features }}
+      - run: cargo test --release --no-default-features --features "$FEATURES"
+        env:
+          FEATURES: ${{ steps.features.outputs.features }}
+      - name: Each language builds on its own
+        env:
+          LANGUAGES: ${{ steps.features.outputs.languages }}
+        run: |
+          for feature in $LANGUAGES; do
+            cargo build --release --no-default-features --features "$feature"
           done
