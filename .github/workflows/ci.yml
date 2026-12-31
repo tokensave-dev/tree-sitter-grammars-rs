@@ -16,8 +16,9 @@ jobs:
   test:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -28,7 +29,11 @@ jobs:
       - run: cargo clippy --all-targets --features full -- -D warnings
       - run: cargo test --release --features full
       - name: Each language builds on its own
+        shell: bash
         run: |
-          for f in $(sed -n 's/^\(lang-[a-z0-9-]*\) = \[\]$/\1/p' Cargo.toml); do
+          set -euo pipefail
+          features=$(tr -d '\r' < Cargo.toml | sed -n 's/^\(lang-[a-z0-9-]*\) = \[\]$/\1/p')
+          test -n "$features"
+          for f in $features; do
             cargo build --release --no-default-features --features "$f"
           done
