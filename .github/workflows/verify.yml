@@ -1,8 +1,7 @@
 name: Verify against C
 
-# Regenerates every parser from the released grammar crates, fails if the committed files differ,
-# then compares each grammar with the original C (tables, lexers, scanners, token soup, mutation,
-# prefix and incremental runs) using the c2rs harness.
+# Each matrix job regenerates its parser from the released grammar crate, checks the committed
+# output, then compares it with the original C using the c2rs harness.
 
 on:
   push:
@@ -29,6 +28,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: aovestdipaperino/c2rs
+          ref: 04a2883e039d5dbc8acbf6b343dd9150ef1bd152
           path: c2rs
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -45,6 +45,8 @@ jobs:
       - name: Build c2rs
         run: cargo build --release --manifest-path c2rs/Cargo.toml
       - name: Regenerate and check reproducibility
+        env:
+          ONLY: ${{ matrix.grammar }}
         run: |
           KEEP_WORK="$RUNNER_TEMP/work" tools/regen.sh "$PWD/c2rs/target/release/c2rs"
           git diff --exit-code -- src
